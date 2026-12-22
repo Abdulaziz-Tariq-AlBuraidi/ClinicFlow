@@ -1,0 +1,1079 @@
+@ClinicFlow_HostAddress = http://localhost:5095
+@AppointmentId = 1
+@TestDoctorEmail = day9-delete-doctor@clinicflow.example
+@TestDoctorPassword = {{$processEnv CLINICFLOW_TEST_PASSWORD}}
+@TestAccountId = {{CreateLinkedDoctor.response.body.$.id}}
+@MissingAccountId = 00000000-0000-0000-0000-000000000000
+
+@AdminToken = {{AdminLogin.response.body.$.token}}
+@DoctorToken = {{DoctorLogin.response.body.$.token}}
+@FrontOfficeToken = {{FrontOfficeLogin.response.body.$.token}}
+
+@DoctorEmail = doctor@clinicflow.example
+@FrontOfficeEmail = frontoffice@clinicflow.example
+@DoctorPassword = {{$processEnv CLINICFLOW_DOCTOR_PASSWORD}}
+@FrontOfficePassword = {{$processEnv CLINICFLOW_FRONT_OFFICE_PASSWORD}}
+# Day 10 - Profile Photos
+@PhotoTestEmail = day10-photo-doctor@clinicflow.example
+@PhotoTestPassword = {{$processEnv CLINICFLOW_TEST_PASSWORD}}
+@PhotoAccountId = {{CreatePhotoAccount.response.body.$.id}}
+@PhotoOwnerToken = {{PhotoOwnerLogin.response.body.$.token}}
+@PhotoBoundary = ClinicFlowPhotoBoundary
+
+
+# ==========================================
+# SECTION 1 - AUTHENTICATION
+# ==========================================
+
+### 01 - Login With Admin Account
+# @name AdminLogin
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "admin@clinicflow.example",
+    "password": "{{$processEnv CLINICFLOW_ADMIN_PASSWORD}}"
+}
+
+###
+
+### 02 - Login With Wrong Password
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "admin@clinicflow.example",
+    "password": "WrongPassword123!"
+}
+
+###
+
+### 03 - Login With Unknown Email
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "unknown@clinicflow.example",
+    "password": "WrongPassword123!"
+}
+
+###
+
+### 04 - Login With Invalid Email
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "invalid-email",
+    "password": "WrongPassword123!"
+}
+
+
+# ==========================================
+# SECTION 2 - ACCOUNT MANAGEMENT
+# ==========================================
+
+### 05 - Create Doctor Account (fresh database only)
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "{{DoctorEmail}}",
+    "password": "{{DoctorPassword}}",
+    "confirmPassword": "{{DoctorPassword}}",
+    "phoneNumber": "0500000001",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 06 - Create Front Office Account (fresh database only)
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "{{FrontOfficeEmail}}",
+    "password": "{{FrontOfficePassword}}",
+    "confirmPassword": "{{FrontOfficePassword}}",
+    "phoneNumber": "0500000002",
+    "role": "FRONT_OFFICE"
+}
+
+###
+
+### 07 - Create Duplicate Account
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "{{DoctorEmail}}",
+    "password": "{{DoctorPassword}}",
+    "confirmPassword": "{{DoctorPassword}}",
+    "phoneNumber": "0500000001",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 08 - Create Account With Invalid Email
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "invalid-email",
+    "password": "TestPassword123!",
+    "confirmPassword": "TestPassword123!",
+    "phoneNumber": "0500000003",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 09 - Create Account With Password Mismatch
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "mismatch@clinicflow.example",
+    "password": "TestPassword123!",
+    "confirmPassword": "DifferentPassword123!",
+    "phoneNumber": "0500000003",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 10 - Create Account With Invalid Role
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "invalidrole@clinicflow.example",
+    "password": "TestPassword123!",
+    "confirmPassword": "TestPassword123!",
+    "phoneNumber": "0500000003",
+    "role": "MANAGER"
+}
+
+###
+
+### 11 - Create Account With Weak Password
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "weakpassword@clinicflow.example",
+    "password": "123",
+    "confirmPassword": "123",
+    "phoneNumber": "0500000003",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 12 - Create Account Without Token
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Content-Type: application/json
+
+{
+    "email": "guesttest@clinicflow.example",
+    "password": "TestPassword123!",
+    "confirmPassword": "TestPassword123!",
+    "phoneNumber": "0500000003",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+
+# ==========================================
+# SECTION 3 - USER LOGIN
+# ==========================================
+
+### 13 - Login With Doctor Account
+# @name DoctorLogin
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "{{DoctorEmail}}",
+    "password": "{{DoctorPassword}}"
+}
+
+###
+
+### 14 - Login With Front Office Account
+# @name FrontOfficeLogin
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "{{FrontOfficeEmail}}",
+    "password": "{{FrontOfficePassword}}"
+}
+
+
+# ==========================================
+# SECTION 4 - APPOINTMENT CRUD
+# ==========================================
+
+### 15 - GET All Appointments
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 16 - POST Create Appointment
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 103,
+    "patientId": 1003,
+    "scheduledAt": "{{$datetime iso8601 2 d}}"
+}
+
+###
+
+### 17 - GET Appointment By ID
+GET {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 18 - GET Not Found
+GET {{ClinicFlow_HostAddress}}/api/appointments/999
+Authorization: Bearer {{AdminToken}}
+
+###
+
+### 19 - PATCH Update Status
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "status": "Completed"
+}
+
+###
+
+### 20 - PATCH Update Date
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "scheduledAt": "{{$datetime iso8601 1 d}}"
+}
+
+###
+
+### 21 - PATCH Update Date and Status
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "scheduledAt": "{{$datetime iso8601 2 d}}",
+    "status": "Scheduled"
+}
+
+
+# ==========================================
+# SECTION 5 - APPOINTMENT VALIDATION
+# ==========================================
+
+### 22 - POST Invalid Doctor and Patient
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 10,
+    "patientId": 20,
+    "scheduledAt": "{{$datetime iso8601 2 d}}"
+}
+
+###
+
+### 23 - POST Past Date
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 103,
+    "patientId": 1003,
+    "scheduledAt": "{{$datetime iso8601 -2 d}}"
+}
+
+###
+
+### 24 - POST Exceed MaxAdvanceDays
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 103,
+    "patientId": 1003,
+    "scheduledAt": "{{$datetime iso8601 5 d}}"
+}
+
+###
+
+### 25 - PATCH Invalid Status
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "status": "Unknown"
+}
+
+###
+
+### 26 - PATCH Past Date
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "scheduledAt": "{{$datetime iso8601 -2 d}}"
+}
+
+###
+
+### 27 - PATCH Exceed MaxAdvanceDays
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "scheduledAt": "{{$datetime iso8601 5 d}}"
+}
+
+
+# ==========================================
+# SECTION 6 - FILTERING
+# ==========================================
+
+### 28 - GET Filter By DoctorId
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=103
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 29 - GET Filter By PatientId
+GET {{ClinicFlow_HostAddress}}/api/appointments?patientId=1003
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 30 - GET Filter By Status
+GET {{ClinicFlow_HostAddress}}/api/appointments?status=Scheduled
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 31 - GET Filter By ScheduledFrom
+GET {{ClinicFlow_HostAddress}}/api/appointments?scheduledFrom={{$datetime iso8601 1 d}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 32 - GET Filter By ScheduledTo
+GET {{ClinicFlow_HostAddress}}/api/appointments?scheduledTo={{$datetime iso8601 3 d}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 33 - GET Filter By Date Range
+GET {{ClinicFlow_HostAddress}}/api/appointments?scheduledFrom={{$datetime iso8601 1 d}}&scheduledTo={{$datetime iso8601 3 d}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 34 - GET Multiple Filters
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=103&status=Scheduled
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 35 - GET All Filters
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=103&patientId=1003&status=Scheduled&scheduledFrom={{$datetime iso8601 1 d}}&scheduledTo={{$datetime iso8601 3 d}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 36 - GET No Matching Results
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=999999
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 37 - GET Invalid Query Parameter
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=abc
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+
+# ==========================================
+# SECTION 7 - PAGINATION
+# ==========================================
+
+### 38 - GET Pagination Default
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 39 - GET Pagination First Page
+GET {{ClinicFlow_HostAddress}}/api/appointments?page=1&pageSize=5
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 40 - GET Pagination Second Page
+GET {{ClinicFlow_HostAddress}}/api/appointments?page=2&pageSize=5
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 41 - GET Pagination Custom PageSize
+GET {{ClinicFlow_HostAddress}}/api/appointments?page=1&pageSize=3
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 42 - GET Pagination With Doctor Filter
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=103&page=1&pageSize=2
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 43 - GET Pagination With Multiple Filters
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=103&status=Scheduled&page=1&pageSize=2
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 44 - GET Pagination Beyond Last Page
+GET {{ClinicFlow_HostAddress}}/api/appointments?page=999&pageSize=5
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 45 - GET Pagination Invalid Parameter
+GET {{ClinicFlow_HostAddress}}/api/appointments?page=abc
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+
+# ==========================================
+# SECTION 8 - DATABASE RELATIONSHIPS
+# ==========================================
+
+### 46 - POST Create Appointment With Another Doctor and Patient
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 101,
+    "patientId": 1001,
+    "scheduledAt": "{{$datetime iso8601 2 d}}"
+}
+
+###
+
+### 47 - GET Appointment With Doctor and Patient Names
+GET {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 48 - GET Filter By Another Doctor
+GET {{ClinicFlow_HostAddress}}/api/appointments?doctorId=101
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+### 49 - GET Filter By Another Patient
+GET {{ClinicFlow_HostAddress}}/api/appointments?patientId=1001
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+
+# ==========================================
+# SECTION 9 - ROLE-BASED AUTHORIZATION
+# ==========================================
+
+### 50 - GET Appointments Without Token
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Accept: application/json
+
+###
+
+### 51 - GET Appointments With Invalid Token
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer invalid-token
+Accept: application/json
+
+###
+
+### 52 - Doctor GET All Appointments
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{DoctorToken}}
+Accept: application/json
+
+###
+
+### 53 - Doctor GET Appointment By ID
+GET {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{DoctorToken}}
+Accept: application/json
+
+###
+
+### 54 - Doctor POST Appointment - Forbidden
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{DoctorToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 103,
+    "patientId": 1003,
+    "scheduledAt": "{{$datetime iso8601 2 d}}"
+}
+
+###
+
+### 55 - Doctor PATCH Appointment - Forbidden
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{DoctorToken}}
+Content-Type: application/json
+
+{
+    "status": "Completed"
+}
+
+###
+
+### 56 - Doctor Create Account - Forbidden
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{DoctorToken}}
+Content-Type: application/json
+
+{
+    "email": "doctortest@clinicflow.example",
+    "password": "TestPassword123!",
+    "confirmPassword": "TestPassword123!",
+    "phoneNumber": "0500000004",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 57 - Front Office GET All Appointments
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{FrontOfficeToken}}
+Accept: application/json
+
+###
+
+### 58 - Front Office GET Appointment By ID
+GET {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{FrontOfficeToken}}
+Accept: application/json
+
+###
+
+### 59 - Front Office POST Appointment
+POST {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{FrontOfficeToken}}
+Content-Type: application/json
+
+{
+    "doctorId": 103,
+    "patientId": 1003,
+    "scheduledAt": "{{$datetime iso8601 2 d}}"
+}
+
+###
+
+### 60 - Front Office PATCH Appointment
+PATCH {{ClinicFlow_HostAddress}}/api/appointments/{{AppointmentId}}
+Authorization: Bearer {{FrontOfficeToken}}
+Content-Type: application/json
+
+{
+    "status": "Completed"
+}
+
+###
+
+### 61 - Front Office Create Account - Forbidden
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{FrontOfficeToken}}
+Content-Type: application/json
+
+{
+    "email": "frontofficetest@clinicflow.example",
+    "password": "TestPassword123!",
+    "confirmPassword": "TestPassword123!",
+    "phoneNumber": "0500000005",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+
+# ==========================================
+# SECTION 10 - TOKEN EXPIRATION
+# ==========================================
+
+### 62 - GET Appointments With Expired Token
+# Login as Admin, wait until token expires
+# Include the default 5-minute ClockSkew
+# Do not refresh AdminLogin before this test
+GET {{ClinicFlow_HostAddress}}/api/appointments
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+###
+
+# ==========================================
+# SECTION 11 - DAY 9 PART 2: DOCTOR LINKING
+# ==========================================
+
+### 63 - Create linked temporary doctor
+# Expected: 201
+# @name CreateLinkedDoctor
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "{{TestDoctorEmail}}",
+    "password": "{{TestDoctorPassword}}",
+    "confirmPassword": "{{TestDoctorPassword}}",
+    "role": "DOCTOR",
+    "doctorId": 103
+}
+
+###
+
+### 64 - Doctor without DoctorId
+# Expected: 400
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "day9-missing@clinicflow.example",
+    "password": "{{TestDoctorPassword}}",
+    "confirmPassword": "{{TestDoctorPassword}}",
+    "role": "DOCTOR"
+}
+
+###
+
+### 65 - Doctor with nonexistent DoctorId
+# Expected: 400
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "day9-invalid@clinicflow.example",
+    "password": "{{TestDoctorPassword}}",
+    "confirmPassword": "{{TestDoctorPassword}}",
+    "role": "DOCTOR",
+    "doctorId": 999999
+}
+
+###
+
+### 66 - Admin with DoctorId
+# Expected: 400
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "day9-admin-invalid@clinicflow.example",
+    "password": "{{TestDoctorPassword}}",
+    "confirmPassword": "{{TestDoctorPassword}}",
+    "role": "APP_ADMIN",
+    "doctorId": 103
+}
+
+###
+
+### 67 - Front office with DoctorId
+# Expected: 400
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "day9-front-invalid@clinicflow.example",
+    "password": "{{TestDoctorPassword}}",
+    "confirmPassword": "{{TestDoctorPassword}}",
+    "role": "FRONT_OFFICE",
+    "doctorId": 103
+}
+
+###
+
+# ==========================================
+# SECTION 12 - DAY 9 PART 2: DELETE ACCOUNT
+# ==========================================
+
+### 68 - Login temporary doctor before deletion
+# Expected: 200
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "{{TestDoctorEmail}}",
+    "password": "{{TestDoctorPassword}}"
+}
+
+###
+
+### 69 - Delete without token
+# Expected: 401
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{TestAccountId}}
+
+###
+
+### 70 - Doctor delete forbidden
+# Expected: 403
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{TestAccountId}}
+Authorization: Bearer {{DoctorToken}}
+
+###
+
+### 71 - Front office delete forbidden
+# Expected: 403
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{TestAccountId}}
+Authorization: Bearer {{FrontOfficeToken}}
+
+###
+
+### 72 - Admin delete missing account
+# Expected: 404
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{MissingAccountId}}
+Authorization: Bearer {{AdminToken}}
+
+###
+
+### 73 - Admin delete temporary doctor
+# Expected: 204
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{TestAccountId}}
+Authorization: Bearer {{AdminToken}}
+
+###
+
+### 74 - Delete same account again
+# Expected: 404
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{TestAccountId}}
+Authorization: Bearer {{AdminToken}}
+
+###
+
+### 75 - Login deleted doctor
+# Expected: 404
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "{{TestDoctorEmail}}",
+    "password": "{{TestDoctorPassword}}"
+}
+
+###
+
+# ==========================================
+# SECTION 13 - DAY 10: PROFILE PHOTO SETUP
+# ==========================================
+
+### 76 - Create Profile Photo Test Account
+# Expected: 201
+# @name CreatePhotoAccount
+POST {{ClinicFlow_HostAddress}}/api/accounts/create
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+    "email": "{{PhotoTestEmail}}",
+    "password": "{{PhotoTestPassword}}",
+    "confirmPassword": "{{PhotoTestPassword}}",
+    "phoneNumber": "0500000010",
+    "role": "DOCTOR",
+    "doctorId": 104
+}
+
+###
+
+### 77 - Login Profile Photo Owner
+# Expected: 200
+# @name PhotoOwnerLogin
+POST {{ClinicFlow_HostAddress}}/api/accounts/login
+Content-Type: application/json
+
+{
+    "email": "{{PhotoTestEmail}}",
+    "password": "{{PhotoTestPassword}}"
+}
+
+###
+
+# ==========================================
+# SECTION 14 - DAY 10: PROFILE PHOTO CRUD
+# ==========================================
+
+### 78 - Get Default Profile Photo
+# Expected: 200
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Accept: image/png
+
+###
+
+### 79 - Upload Profile Photo
+# Expected: 204
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="test-photo.png"
+Content-Type: image/png
+
+< ./TestFiles/test-photo.png
+--{{PhotoBoundary}}--
+
+###
+
+### 80 - Get Uploaded Profile Photo
+# Expected: 200
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Accept: image/png
+
+###
+
+### 81 - Replace Profile Photo
+# Expected: 204
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="test-photo.jpg"
+Content-Type: image/jpeg
+
+< ./TestFiles/test-photo.jpg
+--{{PhotoBoundary}}--
+
+###
+
+### 82 - Get Replaced Profile Photo
+# Expected: 200
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Accept: image/jpeg
+
+###
+
+### 83 - Delete Profile Photo
+# Expected: 204
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+
+###
+
+### 84 - Get Default Photo After Deletion
+# Expected: 200
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Accept: image/png
+
+###
+
+# ==========================================
+# SECTION 15 - DAY 10: PHOTO AUTHORIZATION
+# ==========================================
+
+### 85 - Get Photo Without Token
+# Expected: 401
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+
+###
+
+### 86 - Get Another User's Photo
+# Expected: 403
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{DoctorToken}}
+
+###
+
+### 87 - Replace Another User's Photo
+# Expected: 403
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{FrontOfficeToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="test-photo.png"
+Content-Type: image/png
+
+< ./TestFiles/test-photo.png
+--{{PhotoBoundary}}--
+
+###
+
+### 88 - Delete Another User's Photo
+# Expected: 403
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{DoctorToken}}
+
+###
+
+### 89 - Admin Get Another User's Photo
+# Expected: 200
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{AdminToken}}
+
+###
+
+### 90 - Admin Get Missing Account Photo
+# Expected: 404
+GET {{ClinicFlow_HostAddress}}/api/accounts/{{MissingAccountId}}/photo
+Authorization: Bearer {{AdminToken}}
+
+###
+
+# ==========================================
+# SECTION 16 - DAY 10: PHOTO VALIDATION
+# ==========================================
+
+### 91 - Upload Invalid Image
+# Expected: 400
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="invalid.png"
+Content-Type: image/png
+
+This is not a valid image.
+--{{PhotoBoundary}}--
+
+###
+
+### 92 - Upload Empty File
+# Expected: 400
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="empty.png"
+Content-Type: image/png
+
+
+--{{PhotoBoundary}}--
+
+###
+
+### 93 - Upload Oversized Image
+# Expected: 413
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="oversized.png"
+Content-Type: image/png
+
+< ./TestFiles/oversized.png
+--{{PhotoBoundary}}--
+
+###
+
+### 94 - Unsupported Content Type
+# Expected: 415
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{PhotoOwnerToken}}
+Content-Type: application/json
+
+{
+    "photo": "invalid"
+}
+
+###
+
+# ==========================================
+# SECTION 17 - DAY 10: ACCOUNT PHOTO CLEANUP
+# ==========================================
+
+### 95 - Admin Upload Photo Before Account Deletion
+# Expected: 204
+PUT {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}/photo
+Authorization: Bearer {{AdminToken}}
+Content-Type: multipart/form-data; boundary={{PhotoBoundary}}
+
+--{{PhotoBoundary}}
+Content-Disposition: form-data; name="photo"; filename="test-photo.png"
+Content-Type: image/png
+
+< ./TestFiles/test-photo.png
+--{{PhotoBoundary}}--
+
+###
+
+### 96 - Admin Delete Account With Profile Photo
+# Expected: 204
+# Verify that the stored photo file is also deleted
+DELETE {{ClinicFlow_HostAddress}}/api/accounts/{{PhotoAccountId}}
+Authorization: Bearer {{AdminToken}}
+
+###

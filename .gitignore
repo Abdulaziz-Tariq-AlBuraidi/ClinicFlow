@@ -1,0 +1,51 @@
+# .NET build files
+bin/
+obj/
+artifacts/
+publish/
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Uploaded profile photos
+App_Data/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Development.json
+secrets.json
+*.pfx
+*.key
+*.pem
+
+# React / Node.js
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Testing and coverage
+TestResults/
+coverage/
+
+# Logs
+*.log
+
+# Windows and macOS system files
+desktop.ini
+Thumbs.db
+.DS_Store
