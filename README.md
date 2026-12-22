@@ -7,6 +7,31 @@ A full-stack clinic management system currently under development, designed to s
 ![C#](https://img.shields.io/badge/Language-C%23-239120)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
 
+## Engineering Progress
+
+**Current milestone: Backend foundation implemented; full-stack expansion in progress.**
+
+| Area | Current progress |
+|---|---|
+| REST API | Appointment and staff-account endpoints implemented |
+| Authentication | ASP.NET Core Identity and JWT authentication implemented |
+| Authorization | Role-based endpoint restrictions implemented; resource-level restrictions planned |
+| Data layer | EF Core, SQLite, migrations and relational constraints implemented |
+| Validation | Scheduling rules, input validation and profile photo validation implemented |
+| API testing | Manual request collection available; automated tests planned |
+| Frontend | React and TypeScript planned |
+| Deployment | Docker, CI/CD and Azure planned |
+
+### Engineering Highlights
+
+- Controller, service and DTO separation for maintainable API development.
+- Relational modeling of doctors, patients, appointments and staff accounts.
+- Filtering and pagination for appointment queries.
+- Profile photo upload, replacement, removal and validation.
+- Local secret configuration and version-controlled database migrations.
+
+This is a course-based learning and portfolio project, not a production clinical system. The milestones describe implementation progress, not a claim that all test scenarios have passed.
+
 ## Overview
 
 ClinicFlow is a practical software engineering project built to apply and expand upon the knowledge and skills acquired during the ASP.NET Core Web API program at Tuwaiq Academy.
@@ -55,7 +80,7 @@ The project aims to provide a centralized platform for managing clinic operation
 
 - OpenAPI documentation.
 - Scalar API reference.
-- 96 manual API test requests.
+- a collection of manual API test requests.
 - Authentication and authorization scenarios.
 - Input validation scenarios.
 - Profile photo upload and validation scenarios.
@@ -194,7 +219,7 @@ The development API is available at:
 
 ## API Testing
 
-The `backend/ClinicFlow.http` file contains 96 manual API test requests covering:
+The `backend/ClinicFlow.http` file contains manual API test requests covering:
 
 - Authentication
 - Account management
